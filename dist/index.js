@@ -1,20 +1,37 @@
 import express from "express";
-import { Client } from "pg";
+import prisma from "./lib/prisma.js";
+import cors from "cors";
 const app = express();
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+}));
 app.use(express.json());
-// postgresql://neondb_owner:npg_BzNvSZW6Xl7M@ep-purple-glade-an0zqtwi-pooler.c-6.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-const pgClient = new Client({
-    user: "neondb_owner",
-    password: "npg_BzNvSZW6Xl7M",
-    port: 5432,
-    host: "ep-purple-glade-an0zqtwi-pooler.c-6.us-east-1.aws.neon.tech",
-    database: "neondb",
-    ssl: true,
+app.post("/get-in-touch", async (req, res) => {
+    try {
+        const { email, name, content } = req.body;
+        const customer = await prisma.user.create({
+            data: {
+                email,
+                name,
+                content,
+            },
+        });
+        res.status(201).json({
+            success: true,
+            customer,
+        });
+    }
+    catch (err) {
+        res.status(500).json({
+            success: false,
+            code: err.code,
+            message: err.message,
+            meta: err.meta,
+        });
+    }
 });
-pgClient.connect();
-app.post("/user-detail", (req, res) => {
-    const email = req.body.email;
-    const name = req.body.name;
-    const article = req.body.article;
+app.listen(3000, () => {
+    console.log("🚀 Server running on port 3000");
 });
 //# sourceMappingURL=index.js.map
