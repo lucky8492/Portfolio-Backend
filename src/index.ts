@@ -9,7 +9,8 @@ import cors from "cors";
 const app = express();
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin:[ "http://localhost:5173",
+    "https://portfolio-frontend-ruby-two.vercel.app"],
     credentials: true,
   })
 );
@@ -45,7 +46,8 @@ app.post("/get-in-touch", async (req, res) => {
 });
 
 
+const PORT = process.env.PORT || 3000;
 
-app.listen(3000, () => {
-  console.log("🚀 Server running on port 3000");
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
 });
