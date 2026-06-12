@@ -3,9 +3,6 @@ import prisma from "./lib/prisma.js";
 import cors from "cors";
 
 
-
-
-
 const app = express();
 app.use(
   cors({
@@ -19,8 +16,19 @@ app.use(express.json());
 app.post("/get-in-touch", async (req, res) => {
   try {
     const { email, name, content } = req.body;
+    
+    const foundUser  = await prisma.user.findFirst({
+      where:{
+        email : email
+      } 
+    })
 
-
+    if(foundUser){
+      res.status(409).json({
+        message : "Email already present ! contacting you soon"
+      })
+    }
+    
     const customer = await prisma.user.create({
       data: {
         email,
