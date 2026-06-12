@@ -27,21 +27,21 @@ app.post("/get-in-touch", async (req, res) => {
       res.status(409).json({
         message : "Email already present ! contacting you soon"
       })
+    }else{
+        const customer = await prisma.user.create({
+        data: {
+          email,
+          name,
+          content,
+        },
+      });
+
+
+      res.status(201).json({
+        success: true,
+        customer,
+      }); 
     }
-    
-    const customer = await prisma.user.create({
-      data: {
-        email,
-        name,
-        content,
-      },
-    });
-
-
-    res.status(201).json({
-      success: true,
-      customer,
-    });
   } catch (err: any) {
   
     res.status(500).json({
